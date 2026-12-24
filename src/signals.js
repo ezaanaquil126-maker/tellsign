@@ -4,23 +4,24 @@
 // Absolute skin colour depends on skin tone and lighting, so it is never used.
 // Limits are hand-set heuristics, not clinically validated cut-offs.
 
+// "at" is where markers start when the AI cannot find a face or hand.
 export const VIEWS = {
   face: {
     label: "Face",
     tip: "Face a window. No makeup, lipstick or filters.",
     points: [
-      { id: "cheek", label: "Cheek", at: [0.347, 0.6], skin: true },
-      { id: "undereye", label: "Under eye", at: [0.4, 0.506] },
-      { id: "lip", label: "Lower lip", at: [0.5, 0.688] },
+      { id: "cheek", label: "Cheek", size: 1, at: [[0.33, 0.55], [0.67, 0.55]], skin: true },
+      { id: "undereye", label: "Under eye", size: 0.75, at: [[0.39, 0.478], [0.61, 0.478]] },
+      { id: "lip", label: "Lower lip", size: 0.6, at: [[0.5, 0.683]] },
     ],
   },
   hand: {
     label: "Hand",
-    tip: "Back of your hand, fingers flat and relaxed. No nail polish.",
+    tip: "Show the back of your hand, fingers spread. No nail polish.",
     points: [
-      { id: "nail", label: "Nail bed", at: [0.456, 0.217] },
-      { id: "knuckle", label: "Knuckle", at: [0.456, 0.531] },
-      { id: "back", label: "Back of hand", at: [0.5, 0.7], skin: true },
+      { id: "nail", label: "Nail bed", size: 0.7, at: [[0.567, 0.222], [0.419, 0.24]] },
+      { id: "knuckle", label: "Knuckle", size: 0.8, at: [[0.55, 0.426], [0.42, 0.44]] },
+      { id: "back", label: "Back of hand", size: 1, at: [[0.5, 0.67]], skin: true },
     ],
   },
 };

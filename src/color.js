@@ -79,3 +79,11 @@ export function patchProblem(p, { expectSkin = false } = {}) {
   }
   return null;
 }
+
+/** Average several usable patches of the same feature, such as both cheeks. */
+export function averagePatches(list) {
+  const avg = (get) => list.reduce((s, p) => s + get(p), 0) / list.length;
+  const out = Object.fromEntries(["L", "a", "b", "spread", "roughness", "clipped"].map((k) => [k, avg((p) => p[k])]));
+  out.rgb = [0, 1, 2].map((i) => Math.round(avg((p) => p.rgb[i])));
+  return out;
+}
