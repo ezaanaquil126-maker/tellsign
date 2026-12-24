@@ -1,0 +1,9 @@
+{
+  "name": "tellsign",
+  "version": "1.0.0",
+  "description": "Private, in-browser check for visible signs of vitamin and mineral deficiency.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": { "start": "python3 -m http.server 4173", "test": "node --test tests/*.test.js" },
+  "engines": { "node": ">=20" }
+}
