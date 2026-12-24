@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rgbToLab, measurePatch, patchProblem } from "../src/color.js";
-import { readSignals, SIGNALS } from "../src/signals.js";
+import { averagePatches, rgbToLab, measurePatch, patchProblem } from "../src/color.js";
+import { readSignals, SIGNALS, VIEWS } from "../src/signals.js";
+import { framingProblem, placeFace, placeHand } from "../src/landmarks.js";
+import { MESH } from "./fixtures/landmarks.js";
 import { assess, PHOTO_CAP } from "../src/engine.js";
 import { NUTRIENTS, QUESTIONS, OTHER_CAUSES } from "../src/knowledge.js";
 
@@ -65,4 +67,35 @@ test("knowledge base has no dangling ids", () => {
   const ids = new Set([...SIGNALS.map((s) => s.id), ...QUESTIONS.flatMap((g) => g.items.map(([id]) => id))]);
   for (const n of NUTRIENTS) for (const id of Object.keys(n.evidence)) assert.ok(ids.has(id), `${n.id}: ${id}`);
   for (const id of Object.keys(OTHER_CAUSES)) assert.ok(ids.has(id), id);
+});
+
+const points = (list) => list.map(([x, y]) => ({ x, y: y / 1.25 }));
+const face = points(MESH.face), hand = points(MESH.hand);
+
+test("face spots land in the right order and stay symmetrical", () => {
+  const { sites, radius } = placeFace(face, 720, 900);
+  assert.ok(sites.undereye[0][1] < sites.cheek[0][1] && sites.cheek[0][1] < sites.lip[0][1]);
+  assert.ok(sites.cheek[0][0] < sites.lip[0][0] && sites.lip[0][0] < sites.cheek[1][0]);
+  assert.ok(radius > 5 && radius < 30);
+});
+test("hand spots run from nail to knuckle to back", () => {
+  const { sites } = placeHand(hand, 720, 900);
+  assert.ok(sites.nail[0][1] < sites.knuckle[0][1] && sites.knuckle[0][1] < sites.back[0][1]);
+});
+test("the AI places every spot the app measures", () => {
+  assert.deepEqual(Object.keys(placeFace(face, 720, 900).sites).sort(), VIEWS.face.points.map((p) => p.id).sort());
+  assert.deepEqual(Object.keys(placeHand(hand, 720, 900).sites).sort(), VIEWS.hand.points.map((p) => p.id).sort());
+});
+test("framing advice covers missing, far, cropped and turned faces", () => {
+  const map = (fn) => face.map((p) => ({ x: fn(p.x), y: p.y }));
+  assert.equal(framingProblem("face", face, 720, 900), null);
+  assert.match(framingProblem("face", null, 720, 900), /Looking/);
+  assert.match(framingProblem("face", face.map((p) => ({ x: 0.4 + p.x * 0.2, y: 0.4 + p.y * 0.2 })), 720, 900), /closer/);
+  assert.match(framingProblem("face", map((x) => x - 0.3), 720, 900), /back/);
+  const turned = face.map((p, i) => (i === 1 ? { x: face[454].x - 0.08, y: p.y } : p));
+  assert.match(framingProblem("face", turned, 720, 900), /straight/);
+});
+test("two patches average into one", () => {
+  const both = averagePatches([patch([200, 150, 130]), patch([180, 130, 110])]);
+  assert.deepEqual(both.rgb, [190, 140, 120]);
 });
