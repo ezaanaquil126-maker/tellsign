@@ -1,6 +1,6 @@
 // Colour maths. Pure functions: no DOM, so they run under Node in the tests.
 
-const toLinear = (v) => {
+export const toLinear = (v) => {
   const c = v / 255;
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 };
@@ -68,9 +68,10 @@ export function measurePatch({ data, width, height }, cx, cy, radius) {
 }
 
 /** Returns a plain-language problem with a patch, or null if it is usable. */
-export function patchProblem(p, { expectSkin = false } = {}) {
+export function patchProblem(p, { expectSkin = false, expectWhite = false } = {}) {
   if (!p) return "Too close to the edge. Move the marker inward.";
-  if (p.clipped > 0.05 || p.L > 94) return "Too bright to read. Use softer light.";
+  if (expectWhite && (p.L < 50 || Math.hypot(p.a, p.b) > 22)) return "Not found. Lay your hand on white paper so the AI can correct for your lighting.";
+  if (p.clipped > 0.05 || (p.L > 94 && !expectWhite)) return "Too bright to read. Use softer light.";
   if (p.L < 10) return "Too dark to read. Move closer to a window.";
   if (p.spread > 11) return "Covers an edge or shadow. Move it to an even area.";
   if (expectSkin) {
