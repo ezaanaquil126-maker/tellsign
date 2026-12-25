@@ -81,3 +81,4 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--soft);fo
 @media (max-width:480px){.top,main,footer{width:calc(100% - 32px)}.brand span{display:none}.steps button{padding:8px 11px}.lead{font-size:1.1rem;margin:14px 0 22px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.sweep{display:none}}
 @media print{.next,.steps,.install{display:none}body{background:#fff}.result{break-inside:avoid}}
+.basis{margin:8px 0 0;font-size:.86rem;color:var(--soft)}

@@ -1,10 +1,10 @@
 // Keeps a copy of the app's own files so it opens offline. Photos are never stored.
-const CACHE = "tellsign-v3", AI_CACHE = "tellsign-ai-v1";
+const CACHE = "tellsign-v4", AI_CACHE = "tellsign-ai-v1";
 const FILES = [
   "./", "styles.css", "icon.svg", "manifest.webmanifest",
   "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
-  "src/app.js", "src/color.js", "src/demo.js", "src/engine.js", "src/install.js", "src/knowledge.js",
-  "src/landmarks.js", "src/scanner.js", "src/signals.js",
+  "src/app.js", "src/color.js", "src/demo.js", "src/engine.js", "src/hemoglobin.js", "src/install.js", "src/knowledge.js",
+  "src/landmarks.js", "src/model.js", "src/scanner.js", "src/signals.js",
 ];
 
 self.addEventListener("install", (e) => {
