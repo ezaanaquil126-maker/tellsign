@@ -19,8 +19,10 @@ export function placeFace(lm, w, h) {
 export function placeHand(lm, w, h) {
   return {
     sites: {
-      nail: [lerp(lm[12], lm[11], 0.2), lerp(lm[16], lm[15], 0.2)],
-      knuckle: [lerp(lm[10], lm[10], 0), lerp(lm[14], lm[14], 0)],
+      nail: [lerp(lm[8], lm[7], 0.2), lerp(lm[12], lm[11], 0.2), lerp(lm[16], lm[15], 0.2)],
+      finger: [lerp(lm[7], lm[6], 0.35), lerp(lm[11], lm[10], 0.35), lerp(lm[15], lm[14], 0.35)],
+      paper: [lerp(lm[12], lm[11], -0.9), lerp(lm[16], lm[15], -0.9)].map((p) => p.map((v) => Math.min(0.97, Math.max(0.03, v)))),
+      knuckle: [mean(lm, [10]), mean(lm, [14])],
       back: [mean(lm, [0, 5, 9, 17])],
     },
     radius: gap(lm[0], lm[9], w, h) * 0.045,

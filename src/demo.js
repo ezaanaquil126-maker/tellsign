@@ -74,6 +74,7 @@ export function drawFace() {
 
 export function drawHand() {
   const [c, g] = base();
+  g.save(); g.translate(360, 480); g.rotate(-0.03); g.shadowColor = "#a8602030"; g.shadowBlur = 24; g.shadowOffsetY = 8; pill(g, -262, -440, 524, 1000, 14, "#e3e8e8"); g.restore();
   orange(g, 100, 200, 60, 0.3); leaf(g, 640, 160, 58, 0.5); berries(g, 92, 520, 26); leaf(g, 90, 690, 40, -0.6); orange(g, 640, 740, 46, 0.1);
   const skin = g.createLinearGradient(180, 0, 560, 0);
   skin.addColorStop(0, "#d59b76"); skin.addColorStop(0.4, "#e6b08b"); skin.addColorStop(1, "#d69c77");

@@ -1,6 +1,7 @@
 import { averagePatches, measurePatch, patchProblem } from "./color.js";
 import { SIGNALS, VIEWS, readSignals } from "./signals.js";
 import { framingProblem, placeFace, placeHand } from "./landmarks.js";
+import { TESTED } from "./model.js";
 import { getDetector } from "./scanner.js";
 import { NUTRIENTS, QUESTIONS } from "./knowledge.js";
 import { assess, BANDS } from "./engine.js";
@@ -8,7 +9,6 @@ import { drawFace, drawHand, DEMO_ANSWERS } from "./demo.js";
 
 const $ = (id) => document.getElementById(id);
 const MAX_SIDE = 1200, HOLD_MS = 1100;
-
 const SOURCES = { photo: "Photo", sign: "Visible sign", symptom: "Symptom", risk: "Diet or health" };
 
 const state = { view: "face", photos: { face: null, hand: null }, answers: new Set(), sample: false, scanning: null, error: "" };
@@ -54,7 +54,7 @@ function measure(view) {
   const { width, height } = photo.canvas;
   for (const p of VIEWS[view].points) {
     const found = photo.sites[p.id].map(([x, y]) => measurePatch(photo.pixels, x * width, y * height, Math.max(3, photo.radius * p.size)));
-    const issues = found.map((patch) => patchProblem(patch, { expectSkin: p.skin }));
+    const issues = found.map((patch) => patchProblem(patch, { expectSkin: p.skin, expectWhite: p.white }));
     const good = found.filter((_, i) => !issues[i]);
     photo.patches[p.id] = good.length ? averagePatches(good) : found.find(Boolean) ?? null;
     photo.problems[p.id] = good.length ? null : issues[0];
@@ -173,8 +173,7 @@ function render() {
 function marker(view, point, index) {
   const photo = state.photos[view], twin = photo.sites[point.id].length > 1;
   const labelled = photo.sites[point.id].every(([x]) => x <= photo.sites[point.id][index][0]);
-  const side = twin ? ["left ", "right "][index] : "";
-  const node = el("button", { type: "button", class: "marker", "aria-label": `${side}${point.label} marker. Use arrow keys to move.` }, labelled ? el("span", {}, point.label) : null);
+  const node = el("button", { type: "button", class: "marker", "aria-label": `${point.label} marker${twin ? ` ${index + 1}` : ""}. Use arrow keys to move.` }, labelled ? el("span", {}, point.label) : null);
   const place = () => {
     const [x, y] = photo.sites[point.id][index];
     node.style.left = `${x * 100}%`; node.style.top = `${y * 100}%`;
@@ -219,6 +218,8 @@ function renderReport() {
     })),
     ...VIEWS[view].points.filter((p) => photo.problems[p.id]).map((p) => el("p", { class: "problem" }, `${p.label}: ${photo.problems[p.id]}`)),
     ...signals.map(signalRow),
+    ...(view === "hand" && ["nail", "finger", "paper"].every((id) => usable(photo)[id]) && !signals.some((s) => s.trained)
+      ? [el("p", { class: "problem" }, "Haemoglobin check skipped: these colours are too different from the photos the AI learned from. Try daylight and plain white paper.")] : []),
     ...(signals.length ? [el("div", { class: fits.length ? "guess" : "guess clear" },
       el("strong", {}, fits.length ? `Could fit low ${listNames(fits)}` : "Nothing points to a deficiency here"),
       el("p", {}, fits.length ? "A photo alone is a weak clue. Your answers make this much more reliable." : "Some deficiencies don't show on skin, so the questions still help."))] : []),
@@ -233,7 +234,8 @@ function signalRow(s) {
     el("svg", { viewBox: "0 0 100 16", preserveAspectRatio: "none", role: "img", "aria-label": `${s.unit}: ${s.value.toFixed(1)}` },
       el("rect", { class: "track", x: 0, y: 5, width: 100, height: 6 }),
       el("rect", { class: "zone", x: below ? 0 : cut, y: 5, width: below ? cut : 100 - cut, height: 6 }),
-      el("rect", { class: "needle", x: Math.min(99, pos(s.value)), y: 0, width: 1, height: 16 })));
+      el("rect", { class: "needle", x: Math.min(99, pos(s.value)), y: 0, width: 1, height: 16 })),
+    s.trained ? el("p", { class: "basis" }, `Trained on ${TESTED.patients} patients with blood tests. In testing it caught ${Math.round(TESTED.caught * 10)} in 10 low results and wrongly flagged ${Math.round((1 - TESTED.cleared) * 10)} in 10 others. Not yet tested on phone photos.`) : null);
 }
 
 /* ---------- live camera ---------- */
