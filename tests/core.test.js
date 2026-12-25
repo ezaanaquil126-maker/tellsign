@@ -4,6 +4,9 @@ import { averagePatches, rgbToLab, measurePatch, patchProblem } from "../src/col
 import { readSignals, SIGNALS, VIEWS } from "../src/signals.js";
 import { framingProblem, placeFace, placeHand } from "../src/landmarks.js";
 import { MESH } from "./fixtures/landmarks.js";
+import { lowHbScore } from "../src/hemoglobin.js";
+import { MODEL } from "../src/model.js";
+import { PATIENTS } from "./fixtures/patients.js";
 import { assess, PHOTO_CAP } from "../src/engine.js";
 import { NUTRIENTS, QUESTIONS, OTHER_CAUSES } from "../src/knowledge.js";
 
@@ -98,4 +101,24 @@ test("framing advice covers missing, far, cropped and turned faces", () => {
 test("two patches average into one", () => {
   const both = averagePatches([patch([200, 150, 130]), patch([180, 130, 110])]);
   assert.deepEqual(both.rgb, [190, 140, 120]);
+});
+
+test("the browser gives real patients the same score as training did", () => {
+  for (const p of PATIENTS) near(lowHbScore(p), p.score, 0.002);
+});
+test("a tinted or dimmer light does not change the haemoglobin score", () => {
+  const { nail, finger, paper } = PATIENTS[2];
+  const toSrgb = (v) => 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+  const lit = (rgb) => rgb.map((v, i) => { const c = v / 255; return toSrgb((c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4) * [0.8, 0.65, 0.45][i]); });
+  near(lowHbScore({ nail: lit(nail), finger: lit(finger), paper: lit(paper) }), lowHbScore({ nail, finger, paper }), 0.002);
+});
+test("colours unlike any training patient get no score", () => {
+  assert.equal(lowHbScore({ nail: [60, 90, 200], finger: [200, 150, 130], paper: [230, 230, 230] }), null);
+});
+test("the haemoglobin check needs white paper", () => {
+  assert.match(patchProblem(patch([200, 140, 90]), { expectWhite: true }), /white paper/);
+  assert.equal(patchProblem(patch([225, 228, 226]), { expectWhite: true }), null);
+  const hand = { nail: patch([200, 150, 140]), finger: patch([205, 160, 135]), back: patch([200, 150, 125]) };
+  assert.equal(readSignals(hand).some((s) => s.id === "photo_low_hb"), false);
+  assert.ok(MODEL.limit > 0 && MODEL.limit < 1);
 });
